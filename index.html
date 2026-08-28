@@ -63,11 +63,11 @@
     .question { padding: 8px 18px 20px; font-size: clamp(18px, 4.7vw, 24px); line-height: 1.75; letter-spacing: 0; }
     .answer-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 0 18px 18px; }
     .answer-row.choice-mode { grid-template-columns: 1fr; }
-    .answer-btn { border: 0; border-radius: 12px; min-height: 58px; cursor: pointer; color: #fff; font-weight: 800; font-size: 18px; transition: transform .12s, filter .12s; }
+    .answer-btn { border: 1px solid var(--line); border-radius: 12px; min-height: 58px; cursor: pointer; color: var(--ink); background: #fff; font-weight: 800; font-size: 18px; transition: transform .12s, filter .12s, background .12s; }
     .answer-btn:active { transform: scale(.98); }
     .answer-btn:disabled { cursor: default; }
-    #true-btn { background: var(--ok); }
-    #false-btn { background: var(--bad); }
+    .answer-btn.correct { color: #166534; background: #dcfce7; border-color: #86efac; }
+    .answer-btn.incorrect { color: #991b1b; background: #fee2e2; border-color: #fca5a5; }
     .choice-btn { min-height: 54px; padding: 12px 15px; border: 1px solid var(--line); border-radius: 11px; background: #f8fafc; color: var(--ink); text-align: left; font-size: 15px; line-height: 1.5; }
     .choice-btn:disabled { opacity: .62; }
     .feedback { display: none; margin: 0 18px 18px; padding: 13px 14px; border-radius: 11px; line-height: 1.65; font-size: 14px; }
@@ -101,6 +101,12 @@
       main { padding-top: 20px; }
       .modal-backdrop { align-items: center; }
       #question-list { grid-template-columns: repeat(12, minmax(0,1fr)); max-height: 300px; }
+    }
+    @media (max-width: 679px) {
+      .card { display: flex; flex-direction: column; max-height: calc(100vh - 292px); min-height: 430px; }
+      .question { flex: 1 1 auto; min-height: 100px; overflow-y: auto; }
+      .answer-row, .feedback, .nav-row { flex-shrink: 0; }
+      .nav-row { position: sticky; bottom: 0; background: var(--paper); }
     }
   </style>
 </head>
@@ -204,9 +210,13 @@
       const chosen = state.answers[q.id];
       const answerRow = document.getElementById("answer-row");
       answerRow.classList.toggle("choice-mode", q.type === "single");
-      answerRow.innerHTML = q.type === "single" ? q.options.map((option, index) => `<button class="answer-btn choice-btn" type="button" data-answer="${String.fromCharCode(65 + index)}">${String.fromCharCode(65 + index)}. ${option}</button>`).join("") : `<button class="answer-btn" id="true-btn" type="button">✓ 对</button><button class="answer-btn" id="false-btn" type="button">✕ 错</button>`;
+      answerRow.innerHTML = q.type === "single" ? q.options.map((option, index) => `<button class="answer-btn choice-btn" type="button" data-answer="${String.fromCharCode(65 + index)}">${String.fromCharCode(65 + index)}. ${option}</button>`).join("") : `<button class="answer-btn" id="true-btn" type="button" data-answer="对">A&nbsp;&nbsp;对</button><button class="answer-btn" id="false-btn" type="button" data-answer="错">B&nbsp;&nbsp;错</button>`;
       const feedback = document.getElementById("feedback");
-      answerRow.querySelectorAll(".answer-btn").forEach(btn => { btn.disabled = Boolean(chosen); btn.style.filter = ""; });
+      answerRow.querySelectorAll(".answer-btn").forEach(btn => {
+        btn.disabled = Boolean(chosen);
+        btn.style.filter = "";
+        if (chosen) btn.classList.add(btn.dataset.answer === q.answer ? "correct" : "incorrect");
+      });
       feedback.className = "feedback";
       feedback.innerHTML = "";
       if (chosen) {
